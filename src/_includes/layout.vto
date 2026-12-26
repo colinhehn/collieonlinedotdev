@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'{{ if dev }} 'unsafe-inline'; connect-src 'self' ws:{{ /if }}; worker-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ description }}">
+    {{ if canonical }}<link rel="canonical" href="https://collieonline.dev{{ url }}">{{ /if }}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/fraunces-regular.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="/fonts/fraunces-medium.woff" as="font" type="font/woff" crossorigin>
+    <script src="/scripts/theme.js"></script>
+    <link rel="stylesheet" href="/style.css">
+    {{ if script }}<script type="module" src="{{ script }}"></script>{{ /if }}
+  </head>
+  <body>
+    {{ content }}
+  </body>
+</html>

@@ -1,0 +1,70 @@
+---
+layout: layout.vto
+title: Collie Online LLC | An independent app studio in Chicago
+description: Collie Online LLC is an independent software studio based in Chicago and the maker of Trellis, a calm quota timer for iPhone and Android.
+canonical: true
+script: /scripts/main.js
+---
+<canvas class="scene" aria-hidden="true"></canvas>
+
+<header class="top">
+  <span class="wordmark" data-clear>Collie Online</span>
+  <span class="place" data-clear>Chicago<span data-clock></span></span>
+</header>
+
+<main>
+  <svg class="arrow" aria-hidden="true"><path pathLength="1"/><path pathLength="1"/></svg>
+  <h1 class="statement"><span data-clear>Hi! Collie Online is an independent software studio based in Chicago, currently working on <span class="spotlight">Trellis</span>.</span></h1>
+
+  <section class="app" aria-labelledby="trellis">
+    <div class="stage">
+      <div class="phone">
+        {{ for screen of screens }}
+        <img data-screen="{{ screen.id }}" src="/img/{{ screen.id }}.webp" width="780" height="1688" alt="{{ screen.alt }}">
+        {{ /for }}
+      </div>
+    </div>
+
+    <div class="about">
+      <h2 id="trellis"><span data-clear>Trellis</span></h2>
+      <p><span data-clear>A quota timer for habits that don’t need a schedule. Set a daily or weekly target, then work toward it whenever your day allows. No account needed, and your data is stored on your device.</span></p>
+      <fieldset>
+        <legend class="hidden">Choose an app screen</legend>
+        {{ for index, screen of screens }}
+        <label>
+          <input type="radio" name="screen" id="show-{{ screen.id }}" value="{{ screen.id }}"{{ if index === 0 }} checked{{ /if }}>
+          <svg data-clear viewBox="0 0 256 256" aria-hidden="true"><path d="{{ screen.icon }}"/></svg>
+          <span class="choice" data-clear><b>{{ screen.title }}</b><span class="hidden">: </span><span class="quiet">{{ screen.text }}</span></span>
+        </label>
+        {{ /for }}
+      </fieldset>
+      <p class="status"><span data-clear>In development for iOS and Android.</span></p>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <p class="contact">
+    <a data-clear href="mailto:{{ email }}">{{ email }}</a>
+    <button class="icon-button" type="button" data-clear data-copy="{{ email }}" aria-label="Copy email address" hidden>
+      <svg class="when-idle" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.copy }}"/></svg>
+      <svg class="when-done" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.check }}"/></svg>
+    </button>
+    <span class="quiet" role="status" data-copy-status></span>
+  </p>
+  <p><span data-clear>Support, bug reports, and business inquiries all reach the same person.</span></p>
+  <details>
+    <summary><span data-clear>Credits</span></summary>
+    <ul data-clear>
+      {{ for credit of credits }}
+      <li>{{ credit |> safe }}</li>
+      {{ /for }}
+    </ul>
+  </details>
+  <p class="legal"><span data-clear>&copy; 2026 Collie Online LLC. <a href="/privacy/">Privacy policy</a>.</span></p>
+</footer>
+
+<button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false" hidden>
+  <svg class="when-light" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.moon }}"/></svg>
+  <svg class="when-dark" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.sun }}"/></svg>
+</button>

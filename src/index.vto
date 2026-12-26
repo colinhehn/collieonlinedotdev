@@ -1,0 +1,79 @@
+---
+layout: layout.vto
+title: Collie Online LLC | An independent app studio in Chicago
+description: Collie Online LLC is an independent software studio based in Chicago and the maker of Trellis, a calm quota timer for iPhone and Android.
+canonical: true
+script: /scripts/main.js
+---
+<div class="page">
+<canvas class="scene" aria-hidden="true"></canvas>
+
+<header class="top">
+  <span class="logo" data-clear><svg viewBox="0 0 24 24" role="img" aria-label="Collie Online"><path d="{{ dog }}"/></svg></span>
+  <button class="icon-button" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false" hidden>
+    <svg class="when-light" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.moon }}"/></svg>
+    <svg class="when-dark" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.sun }}"/></svg>
+  </button>
+</header>
+
+<main>
+  <svg class="arrow" aria-hidden="true"><path pathLength="1"/><path pathLength="1"/><path pathLength="1"/></svg>
+  <h1 class="statement"><span data-clear>Hi! Collie Online is an independent software studio based in Chicago, currently working on <span class="spotlight">Trellis</span>.</span></h1>
+
+  <section class="app" aria-labelledby="trellis">
+    <img class="phone" src="/img/trellis.webp" width="780" height="1688" alt="Trellis home screen with a reading timer running">
+
+    <div class="about">
+      <h2><span id="trellis">Trellis</span></h2>
+      <p>A quota timer for habits without a schedule. Set daily and weekly targets and work on them when you can.</p>
+      <p class="status">In development for iOS and Android. <span class="together">Web coming later!</span></p>
+    </div>
+  </section>
+
+  <section class="app app-flipped" aria-labelledby="codepup">
+    <div class="about">
+      <h2 id="codepup">CodePup</h2>
+      <p>A companion for your VS Code sidebar that runs around while you code!</p>
+      <p class="status">Coming soon to the Visual Studio Marketplace.</p>
+    </div>
+
+    <div class="room" role="img" aria-label="CodePup’s pixel-art dog sitting in its orange room">
+      <img src="/img/codepup/room.png" width="300" height="300" alt="">
+      <picture>
+        <source srcset="/img/codepup/dog-still.png" media="(prefers-reduced-motion: reduce)">
+        <img class="dog" src="/img/codepup/dog.gif" width="160" height="160" alt="">
+      </picture>
+    </div>
+  </section>
+</main>
+</div>
+
+<footer class="end">
+  <div>
+    <p class="lead">Collie Online is a solo team right now!</p>
+    <p>This is where I house my programming projects when they need a little more oomph to back them. Everything else can be found on my <a href="https://github.com/colinhehn">GitHub</a>.</p>
+  </div>
+  <div class="help">
+    <p>Need help, have suggestions, or complaints? <span class="together">Say hi at</span></p>
+    <div class="contact">
+      <a href="mailto:{{ email }}">{{ email }}</a>
+      <button class="icon-button" type="button" data-copy="{{ email }}" aria-label="Copy email address" hidden>
+        <svg class="when-idle" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.copy }}"/></svg>
+        <svg class="when-done" viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.check }}"/></svg>
+      </button>
+      <span class="hint" role="status" data-copy-status></span>
+    </div>
+  </div>
+  <div class="legal">
+    <span>&copy; 2026 Collie Online LLC</span>
+    <a href="/privacy/">Privacy policy</a>
+    <details>
+      <summary>Credits</summary>
+      <ul>
+        {{ for credit of credits }}
+        <li>{{ credit |> safe }}</li>
+        {{ /for }}
+      </ul>
+    </details>
+  </div>
+</footer>
