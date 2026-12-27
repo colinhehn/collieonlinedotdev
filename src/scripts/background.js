@@ -1,5 +1,5 @@
-// The page-wide ASCII city. It stands on the bottom edge of its canvas at any size, clears a path
-// around text marked `data-clear`, and lights its windows near the pointer and where people click.
+// The ASCII city behind the page. It stands on the bottom edge of its canvas at any size, clears a path
+// around text marked `data-clear`, and lights its windows near the mouse.
 
 import skyline, { meta } from "../scenes/skyline.js";
 
@@ -17,8 +17,6 @@ const isMoon = (glyph, column, row) =>
 const CITY_HEIGHT = 0.54; // of the window, which leaves open sky behind the headline
 const FRAME_MS = 1000 / meta.fps;
 const GLOW = 150; // CSS pixels around the pointer
-const RIPPLE_MS = 1400;
-const RIPPLE_SPEED = 620; // CSS pixels a second
 const MAX_PIXEL_RATIO = 2;
 
 /** A steady pseudo-random 0–1 for a cell, so lit windows and ragged edges don't flicker. */
@@ -64,7 +62,6 @@ export function createBackground(canvas, { reducedMotion }) {
   const cities = new Map();
   let drawnAt = 0;
   let scheduled = false;
-  let ripples = [];
   const pointer = { x: 0, y: 0, strength: 0, target: 0 };
 
   function step(city, seconds) {
@@ -106,26 +103,18 @@ export function createBackground(canvas, { reducedMotion }) {
     return mask;
   }
 
-  /** Whether the pointer or a ripple lights the cell centered on this point. */
-  function isLit(x, y, column, row, now) {
-    const chance = grain(column, row);
-    if (pointer.strength > 0.01) {
-      const near = 1 - Math.hypot(x - pointer.x, y - pointer.y) / GLOW;
-      if (chance < near * 1.6 * pointer.strength) return true;
-    }
-    return ripples.some((ripple) => {
-      const age = now - ripple.start;
-      const distance = Math.hypot(x - ripple.x, y - ripple.y);
-      const behind = (age / 1000) * RIPPLE_SPEED - distance;
-      return behind > 0 && behind < 130 && chance > age / RIPPLE_MS;
-    });
+  /** Whether the pointer lights the cell centered on this point. */
+  function isLit(x, y, column, row) {
+    if (pointer.strength <= 0.01) return false;
+    const near = 1 - Math.hypot(x - pointer.x, y - pointer.y) / GLOW;
+    return grain(column, row) < near * 1.6 * pointer.strength;
   }
 
   /** An unlit window has more of its tower below it; a star has sky. */
   const isWindow = (grid, glyph, column, row) =>
     glyph === "·" && "·▀─".includes(grid[row + 1]?.[column] ?? " ");
 
-  function draw(now) {
+  function draw() {
     const ratio = Math.min(devicePixelRatio, MAX_PIXEL_RATIO);
     const width = Math.round(canvas.clientWidth * ratio);
     const height = Math.round(canvas.clientHeight * ratio);
@@ -180,7 +169,6 @@ export function createBackground(canvas, { reducedMotion }) {
             (y + h / 2) / ratio + origin.top,
             i,
             row,
-            now,
           )
         ) {
           glyph = window ? "▀" : "▓";
@@ -232,11 +220,9 @@ export function createBackground(canvas, { reducedMotion }) {
       for (const city of cities.values()) step(city, seconds);
     }
     pointer.strength += (pointer.target - pointer.strength) * 0.14;
-    ripples = ripples.filter((ripple) => now - ripple.start < RIPPLE_MS);
-    draw(now);
+    draw();
 
-    const reacting = ripples.length > 0 ||
-      Math.abs(pointer.target - pointer.strength) > 0.01;
+    const reacting = Math.abs(pointer.target - pointer.strength) > 0.01;
     if (reacting) schedule();
     else if (moving) setTimeout(schedule, FRAME_MS - (now - drawnAt));
   }
@@ -250,38 +236,34 @@ export function createBackground(canvas, { reducedMotion }) {
   new ResizeObserver(schedule).observe(canvas);
   reducedMotion.addEventListener("change", schedule);
   document.fonts.ready.then(schedule);
+  // The city holds still while text scrolls over it, so the space cleared around that text has to
+  // move. Redrawing only then keeps scrolling smooth.
+  let overlapped = false;
+  addEventListener("scroll", () => {
+    const { bottom, height } = canvas.getBoundingClientRect();
+    const roofline = bottom - height * CITY_HEIGHT;
+    const overlaps = [...document.querySelectorAll("[data-clear]")].some(
+      (element) => {
+        const box = element.getBoundingClientRect();
+        return box.bottom > Math.max(0, roofline) && box.top < bottom;
+      },
+    );
+    if (overlaps || overlapped) schedule();
+    overlapped = overlaps;
+  }, { passive: true });
 
   addEventListener("pointermove", (event) => {
-    if (reducedMotion.matches) return;
+    if (reducedMotion.matches || event.pointerType !== "mouse") return;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.target = 1;
     schedule();
   }, { passive: true });
-  const release = () => {
+  document.documentElement.addEventListener("pointerleave", () => {
     pointer.target = 0;
     schedule();
-  };
-  document.documentElement.addEventListener("pointerleave", release);
-  addEventListener(
-    "pointerup",
-    (event) => event.pointerType !== "mouse" && release(),
-  );
-  addEventListener("pointercancel", release);
-  addEventListener("pointerdown", (event) => {
-    if (reducedMotion.matches) return;
-    ripples = [
-      ...ripples.slice(-3),
-      { x: event.clientX, y: event.clientY, start: performance.now() },
-    ];
-    schedule();
-  }, { passive: true });
+  });
 
   schedule();
   canvas.dataset.scene = meta.name;
-
-  return {
-    /** Call after the theme changes. */
-    redraw: schedule,
-  };
 }

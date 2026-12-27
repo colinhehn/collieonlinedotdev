@@ -3,6 +3,7 @@ layout: prose.vto
 title: Privacy policy | Collie Online LLC
 description: Privacy policy for the Trellis app and collieonline.dev.
 canonical: true
+back: true
 templateEngine: [vto, md]
 ---
 
@@ -32,10 +33,8 @@ apply.
 
 ## This website
 
-This site sets no cookies and uses no analytics. If you switch between light and
-dark mode, your choice is saved in your browser and is not sent to us. It is
-hosted on GitHub Pages, and GitHub may log visitor IP addresses for security, as
-described in the
+This site sets no cookies and uses no analytics. It is hosted on GitHub Pages,
+and GitHub may log visitor IP addresses for security, as described in the
 [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## When you email us

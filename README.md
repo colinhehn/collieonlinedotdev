@@ -17,22 +17,18 @@ deno task check  # formatting, lint, and a full build
 - `src/_includes/`: page layouts
 - `src/_data.ts`: contact email and credits
 - `src/style.css`: all styling
-- `src/scripts/`: the homepage's behavior. `background.js` draws the city, and
-  `arrow.js` draws the hand-drawn arrow with the library in `vendor/`, and
-  `main.js` runs everything else.
+- `src/scripts/`: the site's behavior. `scroll.js` smooths scrolling on every
+  page with Lenis 1.3.32 (MIT, in `vendor/`). The rest is for the homepage:
+  `background.js` draws the city, and `arrow.js` draws the hand-drawn arrow with
+  the library in `vendor/`, and `main.js` runs everything else.
 - `src/scenes/`: the ASCII city, copied unmodified from
   [ascii.rest](https://ascii.rest) v0.4.0 (MIT, see `LICENSE.txt`)
-
-## Colors
-
-Cream is the default for everyone. The moon button switches to dark and saves
-that choice in the visitor's browser (`localStorage`); `theme.js` applies it
-before the page paints.
 
 ## The background
 
 The city is `skyline` from ascii.rest. Add `data-clear` to any text that sits
-over it, so it makes room. With reduced motion on, it holds still.
+over it, so it makes room. It stays at the bottom of the window until the footer
+arrives, then stands on the footer. With reduced motion on, it holds still.
 
 ## Publishing
 

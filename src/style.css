@@ -21,38 +21,21 @@
 
 :root {
   color-scheme: light;
-  --bg: #f7f2e9;
-  --fg: #22190f;
-  --soft: #4b3e30;
-  --muted: #6f604e;
-  --accent: #3f6e3a;
-  --scene: #a9b19c;
-  --clay: #9c4826;
-  --frame: #14100b;
-  --band: #ece3d3;
-  --card: #efe5d3;
-  --card-edge: #fffdf8;
-  --line: #d5c9b5;
+  --bg: #f6efe2;
+  --fg: #2a2723;
+  --soft: #4a453d;
+  --muted: #645b4f;
+  --ember: #e55f38;
+  --scene: #b5ab97;
+  --frame: #1a1815;
+  --band: #eadfca;
+  --card: #ecdfc8;
+  --paper: rgb(255 251 243 / 95%);
+  --line: #d3c6ae;
   --serif: Fraunces, Georgia, serif;
   --gutter: clamp(1.125rem, 4vw, 3rem);
   /* Keeps content in a 64rem column while backgrounds run to the window's edges. */
   --side: max(var(--gutter), calc((100% - 64rem) / 2 + var(--gutter)));
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1a140e;
-  --fg: #f7f2e9;
-  --soft: #dacebc;
-  --muted: #bfb09b;
-  --accent: #a5c78e;
-  --scene: #6f6550;
-  --clay: #de9670;
-  --frame: #4a3c2e;
-  --band: #2a2118;
-  --card: #30261c;
-  --card-edge: #7d6a55;
-  --line: #45382b;
 }
 
 * {
@@ -87,17 +70,17 @@ b,
 
 a {
   color: inherit;
-  text-decoration-color: var(--accent);
+  text-decoration-color: var(--muted);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--ember);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ember);
   outline-offset: 4px;
 }
 
@@ -120,23 +103,58 @@ button {
   padding: 0 var(--side);
 }
 
-/* The city stands at the bottom of the page, on top of the footer, and scrolls with it. Drawn by scripts/background.js, in this element's text color. */
-.scene {
+/* The city stands on the bottom of the window. Once the footer scrolls in, it stands on the footer
+   instead and moves up with it. Drawn by scripts/background.js, in this element's text color. */
+.backdrop {
   position: absolute;
-  bottom: 0;
-  left: 0;
+  inset: 0;
   z-index: -1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.scene {
+  position: sticky;
+  bottom: 0;
   width: 100%;
   height: min(100svh, 100%);
   color: var(--scene);
 }
 
 .top {
+  padding: 0.75rem 0;
+}
+
+/* On the privacy policy, the header follows along so Back is always in reach. */
+.top-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  background: var(--bg);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem 0 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 1.375rem;
+  background: var(--card);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 /* The dog is one and a half times its 24-pixel grid, which is sharp on high-resolution screens. The
@@ -154,15 +172,6 @@ button {
   height: 36px;
 }
 
-.top .icon-button {
-  margin-right: -7px;
-}
-
-.top .icon-button svg {
-  width: 30px;
-  height: 30px;
-}
-
 .statement {
   max-width: 17em;
   padding-top: clamp(2rem, 7vh, 4rem);
@@ -172,27 +181,25 @@ button {
   text-wrap: balance;
 }
 
-/* "Trellis" in the headline, and the hand-drawn arrow from it (scripts/arrow.js). The orange is the
-   app's Clay theme. */
+/* "Trellis" in the headline, and the hand-drawn arrow from it (scripts/arrow.js). */
 
 main {
   position: relative;
 }
 
 .spotlight {
-  color: var(--clay);
+  color: var(--ember);
 }
 
 .arrow {
   position: absolute;
   inset: 0;
-  z-index: 1; /* above the card, whose blur would soften it */
   width: 100%;
   height: 100%;
   overflow: visible;
   visibility: hidden;
   fill: none;
-  stroke: var(--clay);
+  stroke: var(--ember);
   stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -227,7 +234,8 @@ main {
   }
 }
 
-/* Trellis: a card in front of the city, with the phone rising out of its bottom edge. */
+/* Trellis: a card like tracing paper, so the city shows through faintly. The phone rises out of its
+   bottom edge. */
 
 .app {
   display: grid;
@@ -236,16 +244,14 @@ main {
   margin: clamp(7rem, 15vh, 8.5rem) 0 1.5rem;
   padding: 2rem clamp(1.25rem, 5vw, 3.5rem) 0;
   overflow: hidden;
-  border: 5px solid var(--card-edge);
-  border-radius: 2rem;
-  background: color-mix(in srgb, var(--card) 50%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  border-radius: 1.75rem;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 20%, transparent);
 }
 
 .phone {
   align-self: end;
-  width: 16rem;
+  width: clamp(11rem, 30vw, 16rem);
   height: auto;
   aspect-ratio: 780 / 1180;
   border: 0.4375rem solid var(--frame);
@@ -270,7 +276,7 @@ main {
 .room {
   position: relative;
   align-self: end;
-  width: 17rem;
+  width: clamp(11.5rem, 32vw, 17rem);
   aspect-ratio: 300 / 262;
   overflow: hidden;
   border: 0.4375rem solid var(--frame);
@@ -310,12 +316,11 @@ main {
   text-wrap: pretty;
 }
 
-/* A thin line and a quieter color set the status apart from the description. */
+/* A thin line and italics set the status apart from the description. */
 .about .status {
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
+  border-top: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
   font-size: 1rem;
   font-style: italic;
 }
@@ -324,11 +329,13 @@ main {
   white-space: nowrap;
 }
 
+/* The heading spans both columns, so the two under it are about the same height. They line up with
+   the columns of the credits. */
 .end {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 1.5rem clamp(1.5rem, 4vw, 2.5rem);
+  gap: 0.75rem clamp(1.5rem, 5vw, 3.5rem);
   padding: 1.75rem var(--side) max(1rem, env(safe-area-inset-bottom));
   background: var(--band);
   font-size: 1rem;
@@ -341,19 +348,13 @@ main {
 }
 
 .end .lead {
-  margin-bottom: 0.375rem;
+  grid-column: 1 / -1;
   text-wrap: balance;
-  color: var(--clay);
-  font-size: 1.375rem;
+  color: var(--ember);
+  font-size: 1.5rem;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.01em;
-}
-
-.help {
-  align-self: stretch;
-  padding-left: clamp(1.5rem, 4vw, 2.5rem);
-  border-left: 1px solid var(--line);
 }
 
 .end .help p {
@@ -395,18 +396,15 @@ main {
 }
 
 .icon-button:hover {
-  color: var(--accent);
+  color: var(--ember);
 }
 
 .icon-button .when-done,
-.is-copied .when-idle,
-.when-dark,
-:root[data-theme="dark"] .when-light {
+.is-copied .when-idle {
   display: none;
 }
 
-.is-copied .when-done,
-:root[data-theme="dark"] .when-dark {
+.is-copied .when-done {
   display: block;
 }
 
@@ -422,25 +420,64 @@ main {
   line-height: 2.25rem;
 }
 
+/* Room above the line, except on pages where this row is the whole footer. */
+.help + .legal {
+  margin-top: 0.75rem;
+}
+
 summary {
   cursor: pointer;
 }
 
-/* Open credits take a row of their own. */
-details[open] {
+/* The credits unfold below the whole row, so the button that opens them stays put. */
+.credits {
   flex-basis: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease, visibility 0.3s;
 }
 
-details ul {
-  padding: 0.25rem 0 0.5rem 1.125rem;
-  columns: 24rem;
-  column-gap: 2rem;
-  line-height: 1.5;
+details[open] + .credits {
+  grid-template-rows: 1fr;
+  visibility: visible;
 }
 
-details li {
-  margin-bottom: 0.25rem;
+.credits ul {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  columns: 19rem;
+  column-gap: clamp(1.5rem, 5vw, 3.5rem);
+  list-style: none;
+  line-height: 1.4;
+}
+
+/* The work on the left, with what it does here under it. Who made it on the right. */
+.credits li {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
   break-inside: avoid;
+}
+
+.credits b {
+  color: var(--fg);
+}
+
+.credits span {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.credits small {
+  grid-column: 1;
+  font-size: 0.8125rem;
+  font-style: italic;
 }
 
 /* Privacy policy and 404 */
@@ -505,26 +542,9 @@ details li {
     height: 28px;
   }
 
-  .top .icon-button {
-    margin-right: -10px;
-  }
-
-  .top .icon-button svg {
-    width: 24px;
-    height: 24px;
-  }
-
   .statement {
     font-size: clamp(1.75rem, 7.6vw, 2.5rem);
     line-height: 1.2;
-  }
-
-  .app {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 5.25rem 0 2rem;
-    padding: 1.75rem 1.5rem 0;
-    border-width: 4px;
-    border-radius: 1.75rem;
   }
 
   .about h2,
@@ -542,13 +562,8 @@ details li {
     font-size: 0.875rem;
   }
 
-  .app-flipped {
-    margin: 0 0 10rem; /* leaves the skyline in view under the card */
-  }
-
+  .phone,
   .room {
-    justify-self: center;
-    width: 13.5rem;
     border-width: 0.375rem;
   }
 
@@ -556,22 +571,13 @@ details li {
     width: 3rem;
   }
 
-  .about {
-    order: -1;
-    padding: 0;
-  }
-
   .phone {
-    justify-self: center;
-    width: 13.5rem;
-    aspect-ratio: 780 / 960;
-    border-width: 0.375rem;
     border-radius: 1.75rem 1.75rem 0 0;
   }
 
   .end {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    gap: 0.375rem;
     padding-top: 1.75rem;
     font-size: 0.9375rem;
   }
@@ -581,9 +587,9 @@ details li {
   }
 
   .help {
-    padding: 1.25rem 0 0;
+    margin-top: 0.875rem;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--line);
-    border-left: 0;
   }
 
   .prose h2 {
@@ -598,6 +604,34 @@ details li {
     column-gap: 1rem;
     font-size: 0.875rem;
   }
+}
+
+/* Phones: the pictures move under the text, and the arrow gets smaller. */
+@media (max-width: 35rem) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    margin: clamp(5.25rem, 17vw, 6rem) 0 2rem;
+    padding: 1.75rem 1.5rem 0;
+  }
+
+  .app-flipped {
+    margin: 0 0 10rem; /* leaves the skyline in view under the card */
+  }
+
+  .about {
+    order: -1;
+    padding: 0;
+  }
+
+  .phone,
+  .room {
+    justify-self: center;
+    width: 13.5rem;
+  }
+
+  .phone {
+    aspect-ratio: 780 / 960;
+  }
 
   .arrow {
     stroke-width: 3.25;
@@ -605,6 +639,10 @@ details li {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .credits {
+    transition: none;
+  }
+
   .arrow.is-ready path:nth-child(n) {
     animation: none;
     stroke-dashoffset: 0;

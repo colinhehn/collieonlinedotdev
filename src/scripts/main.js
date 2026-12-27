@@ -2,28 +2,7 @@ import { drawArrow } from "./arrow.js";
 import { createBackground } from "./background.js";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const root = document.documentElement;
-const isDark = () => root.dataset.theme === "dark";
-
-const background = createBackground(document.querySelector(".scene"), {
-  reducedMotion,
-});
-
-const themeButton = document.querySelector("[data-theme-toggle]");
-themeButton.setAttribute("aria-pressed", String(isDark()));
-themeButton.addEventListener("click", () => {
-  const theme = isDark() ? "light" : "dark";
-  root.dataset.theme = theme;
-  themeButton.setAttribute("aria-pressed", String(isDark()));
-  background.redraw();
-  try {
-    localStorage.setItem("theme", theme);
-  } catch {
-    // Storage can be blocked; the choice lasts until the page closes.
-  }
-});
-
-themeButton.hidden = false;
+createBackground(document.querySelector(".scene"), { reducedMotion });
 
 drawArrow(
   document.querySelector(".arrow"),

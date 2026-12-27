@@ -2,7 +2,7 @@
 layout: layout.vto
 ---
 <div class="page">
-<header class="top"><a class="logo" href="/"><svg viewBox="0 0 24 24" role="img" aria-label="Collie Online"><path d="{{ dog }}"/></svg></a></header>
+<header class="top{{ if back }} top-pinned{{ /if }}"><a class="logo" href="/"><svg viewBox="0 0 24 24" role="img" aria-label="Collie Online"><path d="{{ dog }}"/></svg></a>{{ if back }}<a class="back" href="/"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="{{ icons.back }}"/></svg>Back</a>{{ /if }}</header>
 <main class="prose">
   {{ content }}
 </main>
